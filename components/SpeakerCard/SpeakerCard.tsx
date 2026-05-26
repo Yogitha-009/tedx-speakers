@@ -16,12 +16,6 @@ export default function SpeakerCard({
   onOpen,
   index,
 }: SpeakerCardProps) {
-  /*
-   |--------------------------------------------------------------------------
-   | GRADIENTS
-   |--------------------------------------------------------------------------
-   */
-
   const gradients = [
     'from-red-500 via-rose-400 to-orange-300',
     'from-cyan-500 via-sky-400 to-blue-300',
@@ -30,156 +24,93 @@ export default function SpeakerCard({
     'from-amber-500 via-yellow-400 to-orange-300',
   ]
 
-  /*
-   |--------------------------------------------------------------------------
-   | HYDRATION SAFE GRADIENT
-   |--------------------------------------------------------------------------
-   */
-
   const gradient =
     gradients[index % gradients.length]
 
   return (
     <motion.div
-      whileHover={{ y: -10 }}
-      transition={{ duration: 0.35 }}
-      className="group relative pt-10"
+      whileHover={{ y: -8 }}
+      transition={{ duration: 0.3 }}
+      className="group relative w-[260px] pt-8"
     >
       {/* ====================================================== */}
-      {/* FLOATING IMAGE */}
+      {/* IMAGE */}
       {/* ====================================================== */}
 
-      <motion.div
-        whileHover={{
-          scale: 1.03,
-          y: -8,
-        }}
-        transition={{ duration: 0.4 }}
-        className="
-          absolute
-          left-1/2
-          top-0
-          z-30
-          -translate-x-1/2
-        "
-      >
+      <div className="absolute left-1/2 top-0 z-30 -translate-x-1/2">
         <div
           className="
             relative
-            h-[300px]
-            w-[210px]
+            h-[240px]
+            w-[180px]
             overflow-hidden
-            rounded-[30px]
+            rounded-[28px]
             shadow-[0_20px_40px_rgba(0,0,0,0.45)]
           "
         >
-          {/* IMAGE */}
           <Image
             src={speaker.image}
             alt={speaker.name}
             fill
             className="object-cover object-top"
           />
-
-          {/* DARK OVERLAY */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
         </div>
-      </motion.div>
+      </div>
 
       {/* ====================================================== */}
-      {/* MAIN CARD */}
+      {/* CARD */}
       {/* ====================================================== */}
 
       <div
         className={`
           relative
-          h-[300px]
-          overflow-hidden
-          rounded-[36px]
+          mt-28
+          h-[180px]
+          rounded-[32px]
           bg-gradient-to-br
           ${gradient}
-          p-6
+          px-6
+          pb-6
+          pt-24
           shadow-[0_20px_50px_rgba(0,0,0,0.30)]
-          transition-all
-          duration-500
         `}
       >
-        {/* HOVER GLOW */}
-        <div
+        {/* NAME */}
+        <h2
           className="
-            absolute
-            inset-0
-            opacity-0
-            transition-opacity
-            duration-500
-            group-hover:opacity-100
+            text-center
+            text-2xl
+            font-black
+            leading-tight
+            text-white
           "
         >
-          <div
-            className="
-              absolute
-              inset-0
-              rounded-[36px]
-              bg-white/10
-              backdrop-blur-[2px]
-            "
-          />
-        </div>
+          {speaker.name}
+        </h2>
 
-        {/* ====================================================== */}
-        {/* CONTENT */}
-        {/* ====================================================== */}
-
-        <div
-          className="
-            absolute
-            bottom-6
-            left-6
-            right-6
-            z-20
-          "
-        >
-          <div
+        {/* BUTTON */}
+        <div className="mt-5 flex justify-center">
+          <button
+            onClick={onOpen}
             className="
+              rounded-full
+              bg-black
+              px-5
+              py-2.5
+              text-xs
+              font-bold
+              uppercase
+              tracking-wide
+              text-white
               transition-all
-              duration-500
+              duration-300
+              hover:scale-105
+              hover:bg-white
+              hover:text-black
             "
           >
-            {/* NAME */}
-            <h2
-              className="
-                text-2xl
-                font-black
-                leading-tight
-                text-white
-                drop-shadow-lg
-              "
-            >
-              {speaker.name}
-            </h2>
-
-            {/* BUTTON */}
-            <button
-              onClick={onOpen}
-              className="
-                mt-6
-                rounded-full
-                bg-black
-                px-6
-                py-3
-                text-sm
-                font-bold
-                text-white
-                transition-all
-                duration-300
-                hover:scale-105
-                hover:bg-white
-                hover:text-black
-              "
-            >
-              Know More
-            </button>
-          </div>
+            Know More
+          </button>
         </div>
       </div>
     </motion.div>

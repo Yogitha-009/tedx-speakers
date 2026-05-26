@@ -2,13 +2,16 @@
 
 import { useRef } from 'react'
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
 
 import SpeakerCard from '@/components/SpeakerCard/SpeakerCard'
 
 import { Speaker } from '@/types/Speaker'
 
-type PastSpeakerCarouselProps = {
+type Props = {
   year: string
   speakers: Speaker[]
   onSpeakerClick: (speaker: Speaker) => void
@@ -18,38 +21,22 @@ export default function PastSpeakerCarousel({
   year,
   speakers,
   onSpeakerClick,
-}: PastSpeakerCarouselProps) {
-  /*
-   |--------------------------------------------------------------------------
-   | REF
-   |--------------------------------------------------------------------------
-   */
-
+}: Props) {
   const scrollRef =
     useRef<HTMLDivElement>(null)
 
-  /*
-   |--------------------------------------------------------------------------
-   | SCROLL FUNCTIONS
-   |--------------------------------------------------------------------------
-   */
-
   const scrollLeft = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({
-        left: -380,
-        behavior: 'smooth',
-      })
-    }
+    scrollRef.current?.scrollBy({
+      left: -900,
+      behavior: 'smooth',
+    })
   }
 
   const scrollRight = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({
-        left: 380,
-        behavior: 'smooth',
-      })
-    }
+    scrollRef.current?.scrollBy({
+      left: 900,
+      behavior: 'smooth',
+    })
   }
 
   return (
@@ -58,14 +45,7 @@ export default function PastSpeakerCarousel({
       {/* HEADER */}
       {/* ====================================================== */}
 
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-        "
-      >
-        {/* YEAR */}
+      <div className="flex items-center justify-between">
         <div>
           <p
             className="
@@ -80,11 +60,10 @@ export default function PastSpeakerCarousel({
 
           <h2
             className="
-              mt-3
+              mt-2
               text-4xl
               font-black
               text-white
-              md:text-5xl
             "
           >
             {year}
@@ -93,18 +72,15 @@ export default function PastSpeakerCarousel({
 
         {/* BUTTONS */}
         <div className="flex gap-4">
-          {/* LEFT */}
           <button
             onClick={scrollLeft}
             className="
               flex
-              h-14
-              w-14
+              h-12
+              w-12
               items-center
               justify-center
               rounded-full
-              border
-              border-white/10
               bg-zinc-900
               text-white
               transition-all
@@ -112,21 +88,18 @@ export default function PastSpeakerCarousel({
               hover:bg-red-600
             "
           >
-            <ChevronLeft size={24} />
+            <ChevronLeft size={22} />
           </button>
 
-          {/* RIGHT */}
           <button
             onClick={scrollRight}
             className="
               flex
-              h-14
-              w-14
+              h-12
+              w-12
               items-center
               justify-center
               rounded-full
-              border
-              border-white/10
               bg-zinc-900
               text-white
               transition-all
@@ -134,34 +107,30 @@ export default function PastSpeakerCarousel({
               hover:bg-red-600
             "
           >
-            <ChevronRight size={24} />
+            <ChevronRight size={22} />
           </button>
         </div>
       </div>
 
       {/* ====================================================== */}
-      {/* CAROUSEL */}
+      {/* SPEAKER ROW */}
       {/* ====================================================== */}
 
       <div
         ref={scrollRef}
         className="
           flex
-          gap-8
+          gap-10
           overflow-x-auto
           scroll-smooth
-          pb-8
+          pb-6
           scrollbar-hide
         "
       >
         {speakers.map((speaker, index) => (
           <div
             key={speaker.name}
-            className="
-              min-w-[280px]
-              flex-shrink-0
-              md:min-w-[320px]
-            "
+            className="flex-shrink-0"
           >
             <SpeakerCard
               speaker={speaker}

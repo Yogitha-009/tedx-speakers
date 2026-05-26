@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
+
 import { Speaker } from '@/types/Speaker'
 
 type SpeakerModalProps = {
@@ -16,18 +17,6 @@ export default function SpeakerModal({
   onClose,
 }: SpeakerModalProps) {
   if (!speaker) return null
-
-  const gradients = [
-    'from-red-500 via-orange-400 to-yellow-300',
-    'from-cyan-500 via-sky-400 to-blue-300',
-    'from-fuchsia-500 via-pink-400 to-rose-300',
-    'from-violet-500 via-purple-400 to-indigo-300',
-  ]
-
-  const randomGradient =
-    gradients[
-      Math.floor(Math.random() * gradients.length)
-    ]
 
   return (
     <AnimatePresence>
@@ -48,90 +37,103 @@ export default function SpeakerModal({
             backdrop-blur-md
           "
         >
-          {/* BACKDROP */}
-          <div
-            onClick={onClose}
-            className="absolute inset-0"
-          />
-
+          {/* ====================================================== */}
           {/* MODAL */}
+          {/* ====================================================== */}
+
           <motion.div
-            initial={{ scale: 0.85, y: 50 }}
-            animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.85, opacity: 0 }}
-            transition={{ duration: 0.35 }}
+            initial={{
+              scale: 0.9,
+              y: 40,
+            }}
+            animate={{
+              scale: 1,
+              y: 0,
+            }}
+            exit={{
+              scale: 0.9,
+              opacity: 0,
+            }}
+            transition={{
+              duration: 0.35,
+            }}
             className="
               relative
-              z-50
               w-full
-              max-w-7xl
+              max-w-5xl
               overflow-hidden
-              rounded-[40px]
-              border
-              border-white/10
-              bg-zinc-950
+              rounded-[36px]
+              bg-white
               shadow-[0_30px_100px_rgba(0,0,0,0.45)]
             "
           >
+            {/* ====================================================== */}
             {/* CLOSE BUTTON */}
+            {/* ====================================================== */}
+
             <button
               onClick={onClose}
               className="
                 absolute
-                right-6
-                top-6
+                right-4
+                top-4
                 z-50
                 flex
-                h-12
-                w-12
+                h-10
+                w-10
                 items-center
                 justify-center
                 rounded-full
-                bg-white/10
-                text-2xl
+                bg-black
+                text-xl
                 text-white
-                backdrop-blur-md
                 transition-all
                 duration-300
                 hover:rotate-90
-                hover:bg-white/20
               "
             >
               ×
             </button>
 
+            {/* ====================================================== */}
+            {/* CONTENT */}
+            {/* ====================================================== */}
+
             <div className="grid lg:grid-cols-2">
-              {/* LEFT IMAGE SECTION */}
+              {/* ====================================================== */}
+              {/* IMAGE SIDE */}
+              {/* ====================================================== */}
+
               <div
-                className={`
+                className="
                   relative
                   flex
                   items-center
                   justify-center
-                  overflow-hidden
-                  bg-linear-to-br
-                  ${randomGradient}
-                  p-10
-                `}
+                  bg-gradient-to-br
+                  from-red-500
+                  via-rose-400
+                  to-orange-300
+                  p-8
+                "
               >
-                {/* BACKGROUND GLOW */}
-                <div className="absolute inset-0 bg-black/10" />
-
-                {/* IMAGE */}
                 <motion.div
-                  initial={{ scale: 0.92 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 0.5 }}
+                  initial={{
+                    scale: 0.92,
+                  }}
+                  animate={{
+                    scale: 1,
+                  }}
+                  transition={{
+                    duration: 0.4,
+                  }}
                   className="
                     relative
-                    z-20
-                    h-125
-                    w-full
-                    max-w-95
+                    h-[420px]
+                    w-[300px]
                     overflow-hidden
-                    rounded-[36px]
+                    rounded-[30px]
                     shadow-2xl
-                    md:h-162.5
                   "
                 >
                   <Image
@@ -140,21 +142,20 @@ export default function SpeakerModal({
                     fill
                     className="object-cover object-top"
                   />
-
-                  {/* IMAGE OVERLAY */}
-                  <div className="absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent" />
                 </motion.div>
               </div>
 
-              {/* RIGHT CONTENT SECTION */}
+              {/* ====================================================== */}
+              {/* TEXT SIDE */}
+              {/* ====================================================== */}
+
               <div
                 className="
                   flex
                   flex-col
                   justify-center
                   p-8
-                  md:p-14
-                  lg:p-16
+                  md:p-12
                 "
               >
                 {/* LABEL */}
@@ -177,8 +178,8 @@ export default function SpeakerModal({
                     text-4xl
                     font-black
                     leading-tight
-                    text-white
-                    md:text-6xl
+                    text-black
+                    md:text-5xl
                   "
                 >
                   {speaker.name}
@@ -187,11 +188,10 @@ export default function SpeakerModal({
                 {/* TITLE */}
                 <p
                   className="
-                    mt-5
-                    text-2xl
-                    font-semibold
-                    leading-snug
-                    text-zinc-300
+                    mt-4
+                    text-xl
+                    font-medium
+                    text-zinc-500
                   "
                 >
                   {speaker.title}
@@ -200,121 +200,54 @@ export default function SpeakerModal({
                 {/* DESCRIPTION */}
                 <p
                   className="
-                    mt-10
-                    text-lg
-                    leading-9
-                    text-zinc-400
+                    mt-8
+                    text-base
+                    leading-8
+                    text-zinc-600
                   "
                 >
                   {speaker.body}
                 </p>
 
-                {/* INFO BOXES */}
-                <div className="mt-12 grid gap-5 sm:grid-cols-2">
-                  {/* YEAR */}
-                  <div
-                    className="
-                      rounded-[28px]
-                      border
-                      border-white/10
-                      bg-white/5
-                      p-6
-                      backdrop-blur-md
-                    "
-                  >
-                    <p
-                      className="
-                        text-sm
-                        uppercase
-                        tracking-wider
-                        text-zinc-500
-                      "
-                    >
-                      Event Year
-                    </p>
-
-                    <h4 className="mt-3 text-3xl font-black text-white">
-                      {new Date(speaker.year).getFullYear()}
-                    </h4>
-                  </div>
-
-                  {/* STATUS */}
-                  <div
-                    className="
-                      rounded-[28px]
-                      border
-                      border-white/10
-                      bg-white/5
-                      p-6
-                      backdrop-blur-md
-                    "
-                  >
-                    <p
-                      className="
-                        text-sm
-                        uppercase
-                        tracking-wider
-                        text-zinc-500
-                      "
-                    >
-                      Status
-                    </p>
-
-                    <h4 className="mt-3 text-3xl font-black text-green-400">
-                      Published
-                    </h4>
-                  </div>
-                </div>
-
+                {/* ====================================================== */}
                 {/* BUTTONS */}
-                <div className="mt-12 flex flex-wrap gap-5">
-                  {/* PRIMARY */}
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.96 }}
+                {/* ====================================================== */}
+
+                <div className="mt-8 flex flex-wrap gap-4">
+                  <button
                     className="
                       rounded-full
                       bg-red-600
-                      px-8
-                      py-4
-                      text-sm
-                      font-black
-                      uppercase
-                      tracking-wider
+                      px-7
+                      py-3
+                      font-semibold
                       text-white
                       transition-all
                       duration-300
+                      hover:scale-105
                       hover:bg-red-500
                     "
                   >
                     View Talk
-                  </motion.button>
+                  </button>
 
-                  {/* SECONDARY */}
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.96 }}
+                  <button
                     onClick={onClose}
                     className="
                       rounded-full
                       border
-                      border-white/20
-                      bg-white/5
-                      px-8
-                      py-4
-                      text-sm
-                      font-black
-                      uppercase
-                      tracking-wider
-                      text-white
-                      backdrop-blur-md
+                      border-zinc-300
+                      px-7
+                      py-3
+                      font-semibold
+                      text-black
                       transition-all
                       duration-300
-                      hover:bg-white/10
+                      hover:bg-zinc-100
                     "
                   >
                     Close
-                  </motion.button>
+                  </button>
                 </div>
               </div>
             </div>
