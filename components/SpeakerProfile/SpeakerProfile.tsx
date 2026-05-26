@@ -56,7 +56,7 @@ export default function SpeakerProfile({
           "
         >
           {/* IMAGE */}
-          <div className="relative h-[420px] w-full lg:h-[520px]">
+          <div className="relative h-105 w-full lg:h-130">
             <Image
               src={speaker.image}
               alt={speaker.name}
@@ -65,7 +65,7 @@ export default function SpeakerProfile({
             />
 
             {/* OVERLAY */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+            <div className="absolute inset-0 bg-lineaar-to-t from-black/40 to-transparent" />
           </div>
         </div>
       </motion.div>
@@ -83,7 +83,7 @@ export default function SpeakerProfile({
       >
         {/* LABEL */}
         <div className="mb-5 flex items-center gap-3">
-          <div className="h-[2px] w-14 bg-red-600" />
+          <div className="h-0.5 w-14 bg-red-600" />
 
           <p
             className="

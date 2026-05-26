@@ -127,10 +127,10 @@ export default function PastSpeakerCarousel({
           scrollbar-hide
         "
       >
-        {speakers.map((speaker, index) => (
+        {speakers.map((speaker, index) =>(
           <div
             key={speaker.name}
-            className="flex-shrink-0"
+            className="shrink-0"
           >
             <SpeakerCard
               speaker={speaker}

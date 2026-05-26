@@ -31,7 +31,7 @@ export const allSpeakers: Speaker[] = [
         image: "https://plus.unsplash.com/premium_photo-1688572454849-4348982edf7d?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjF8fHByb2ZpbGUlMjBwaWN0dXJlfGVufDB8fDB8fHww",
         title: "The Science of Happiness",
         body: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-        isPublished: true,
+        isPublished: false,
         year: 2026
     },
     {

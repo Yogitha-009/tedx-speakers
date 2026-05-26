@@ -31,7 +31,7 @@ export default function SpeakerCard({
     <motion.div
       whileHover={{ y: -8 }}
       transition={{ duration: 0.3 }}
-      className="group relative w-[260px] pt-8"
+      className="group relative w-65 pt-8"
     >
       {/* ====================================================== */}
       {/* IMAGE */}
@@ -41,8 +41,8 @@ export default function SpeakerCard({
         <div
           className="
             relative
-            h-[240px]
-            w-[180px]
+            h-60
+            w-45
             overflow-hidden
             rounded-[28px]
             shadow-[0_20px_40px_rgba(0,0,0,0.45)]
@@ -65,9 +65,9 @@ export default function SpeakerCard({
         className={`
           relative
           mt-28
-          h-[180px]
-          rounded-[32px]
-          bg-gradient-to-br
+          h-45
+          rounded-4xl
+          bg-linear-to-br
           ${gradient}
           px-6
           pb-6
