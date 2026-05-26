@@ -77,7 +77,7 @@ export default function DisneyStyleSpeakers() {
                 transition={{ duration: 0.4 }}
                 className="absolute -top-2 left-1/2 z-30 -translate-x-1/2"
               >
-                <div className="relative h-[380px] w-[270px] overflow-hidden rounded-[36px] shadow-[0_20px_50px_rgba(0,0,0,0.25)]">
+                <div className="relative h-95 w-67.5 overflow-hidden rounded-[36px] shadow-[0_20px_50px_rgba(0,0,0,0.25)]">
                   <Image
                     src={speaker.image}
                     alt={speaker.name}
@@ -89,7 +89,7 @@ export default function DisneyStyleSpeakers() {
 
               {/* CARD */}
               <div
-                className={`relative h-[420px] rounded-[40px] bg-gradient-to-br ${speaker.gradient} p-8 shadow-[0_20px_60px_rgba(0,0,0,0.12)] transition-all duration-500`}
+                className={`relative h-107.5 rounded-[40px] bg-linear-to-br ${speaker.gradient} p-8 shadow-[0_20px_60px_rgba(0,0,0,0.12)] transition-all duration-500`}
               >
                 {/* HOVER GLOW */}
                 <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
@@ -148,13 +148,13 @@ export default function DisneyStyleSpeakers() {
               <div className="grid lg:grid-cols-2">
                 {/* LEFT IMAGE */}
                 <div
-                  className={`relative flex items-center justify-center bg-gradient-to-br ${selectedSpeaker.gradient} p-10`}
+                  className={`relative flex items-center justify-center bg-linear-to-br ${selectedSpeaker.gradient} p-10`}
                 >
                   <motion.div
                     initial={{ scale: 0.9 }}
                     animate={{ scale: 1 }}
                     transition={{ duration: 0.5 }}
-                    className="relative h-[600px] w-[420px] overflow-hidden rounded-[36px] shadow-2xl"
+                    className="relative h-125 w-105 overflow-hidden rounded-[36px] shadow-2xl"
                   >
                     <Image
                       src={selectedSpeaker.image}

@@ -1,37 +1,297 @@
-import { getCurrentSpeakers } from "../../services/SpeakerService";
-import { getPastSpeakers } from "../../services/SpeakerService";
+'use client'
+import { use, useMemo, useState } from 'react'
+import SpeakerModal from '@/components/SpeakerModal/SpeakerModal'
+import SpeakerSkeleton from '@/components/SpeakerSkeleton/SpeakerSkeleton'
+import SpeakerCard from '@/components/SpeakerCard/SpeakerCard'
+import SpeakerHeader from '@/components/SpeakerHeader/SpeakerHeader'
+import SpeakerProfile from '@/components/SpeakerProfile/SpeakerProfile'
+import SpeakerSection from '@/components/SpeakerSection/SpeaderSection'
+import EmptyState from '@/components/EmptyState/EmptyState'
+import { Speaker } from '@/types/Speaker'
+import { getCurrentSpeakers,getPastSpeakers,getSpeakerByYear } from '@/services/SpeakerService'
 
 export default function SpeakersPage() {
-    const currentSpeakers = getCurrentSpeakers();
+    const [loading, setLoading] = useState(false)
+    const [selectedSpeaker, setSelectedSpeaker] = useState<Speaker | null>(null)
+    const [searchQuery,setSearchQuery] = useState('')
+    const [selectedYear,setSelectedYear] = useState<string>('all')
 
+    const currentSpeakers = getCurrentSpeakers()
+    const pastSpeakers = getPastSpeakers()
+    
+    const availableYears = useMemo(() => {
+    const years = pastSpeakers.map((speaker) =>
+      new Date(speaker.year).getFullYear()
+    )
+
+    return ['all', ...Array.from(new Set(years))]
+  }, [pastSpeakers])
+
+  /*
+   |--------------------------------------------------------------------------
+   | FILTERED PAST SPEAKERS
+   |--------------------------------------------------------------------------
+   */
+
+  const filteredPastSpeakers = useMemo(() => {
+    return pastSpeakers.filter((speaker) => {
+      const matchesSearch =
+        speaker.name
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        speaker.title
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase())
+
+      const matchesYear =
+        selectedYear === 'all'
+          ? true
+          : new Date(speaker.year)
+              .getFullYear()
+              .toString() === selectedYear
+
+      return matchesSearch && matchesYear
+    })
+  }, [pastSpeakers, searchQuery, selectedYear])
+
+  /*
+   |--------------------------------------------------------------------------
+   | LOADING STATE
+   |--------------------------------------------------------------------------
+   */
+
+  if (loading) {
     return (
-        <div>
-            <div>
-            <h1>Current Speakers</h1>
-            <ul>
-                {currentSpeakers.map((speaker) => (
-                    <li key={speaker.name}>
-                        <img src={speaker.image} alt={speaker.name} />
-                        <h2>{speaker.name}</h2>
-                        <p>{speaker.title}</p>
-                        <p>{speaker.body}</p>
-                    </li>
-                ))}
-            </ul>
-            </div>
-            <div>
-            <h1>Past Speakers</h1>
-            <ul>
-                {getPastSpeakers().map((speaker) => (
-                    <li key={speaker.name}>
-                        <img src={speaker.image} alt={speaker.name} />
-                        <h2>{speaker.name}</h2>
-                        <p>{speaker.title}</p>
-                        <p>{speaker.body}</p>
-                    </li>
-                ))}
-            </ul>
-            </div>
+      <main className="min-h-screen bg-black px-6 py-20">
+        <div className="mx-auto max-w-7xl space-y-32">
+          <SpeakerSkeleton />
+
+          <SpeakerSkeleton />
         </div>
-    );
+      </main>
+    )
+  }
+
+  return (
+    <main className="min-h-screen bg-black text-white">
+      {/* ========================================================= */}
+      {/* HERO SECTION */}
+      {/* ========================================================= */}
+
+      <section
+        className="
+          relative
+          overflow-hidden
+          border-b
+          border-white/10
+          px-6
+          py-32
+        "
+      >
+        {/* BACKGROUND GLOW */}
+        <div className="absolute left-1/2 top-0 h-125 w-125 -translate-x-1/2 rounded-full bg-red-600/20 blur-3xl" />
+
+        <div className="relative mx-auto max-w-6xl text-center">
+          {/* LABEL */}
+          <p
+            className="
+              text-sm
+              font-semibold
+              uppercase
+              tracking-[0.4em]
+              text-red-500
+            "
+          >
+            TEDx Speaker Showcase
+          </p>
+
+          {/* TITLE */}
+          <h1
+            className="
+              mt-8
+              text-5xl
+              font-black
+              leading-tight
+              tracking-tight
+              md:text-7xl
+              lg:text-8xl
+            "
+          >
+            Voices
+            <span className="text-red-500"> That Inspire</span>
+          </h1>
+
+          {/* DESCRIPTION */}
+          <p
+            className="
+              mx-auto
+              mt-10
+              max-w-3xl
+              text-lg
+              leading-9
+              text-zinc-400
+              md:text-xl
+            "
+          >
+            Discover visionaries, innovators, creators,
+            entrepreneurs, and storytellers shaping the
+            future through powerful TEDx conversations.
+          </p>
+        </div>
+      </section>
+
+      {/* ========================================================= */}
+      {/* CURRENT SPEAKERS */}
+      {/* ========================================================= */}
+
+      <SpeakerSection
+        id="current-speakers"
+        className="bg-black"
+      >
+        <SpeakerHeader
+          title="Current Speakers"
+          subtitle="Meet the speakers for this year’s TEDx event."
+        />
+
+        {/* EMPTY STATE */}
+        {currentSpeakers.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <div className="mt-24">
+            {currentSpeakers.map((speaker, index) => (
+              <SpeakerProfile
+                key={speaker.name}
+                speaker={speaker}
+                reverse={index % 2 !== 0}
+              />
+            ))}
+          </div>
+        )}
+      </SpeakerSection>
+
+      {/* ========================================================= */}
+      {/* PAST SPEAKERS */}
+      {/* ========================================================= */}
+
+      <SpeakerSection
+  id="past-speakers"
+  className="bg-black text-white"
+>
+        <SpeakerHeader
+          title="Past Speakers"
+          subtitle="Explore memorable speakers from previous TEDx events."
+        />
+
+        {/* ========================================================= */}
+        {/* SEARCH + FILTER */}
+        {/* ========================================================= */}
+
+        <div
+          className="
+            mb-20
+            flex
+            flex-col
+            gap-5
+            md:flex-row
+            md:items-center
+            md:justify-between
+          "
+        >
+          {/* SEARCH */}
+          <input
+            type="text"
+            placeholder="Search speakers..."
+            value={searchQuery}
+            onChange={(e) =>
+              setSearchQuery(e.target.value)
+            }
+            className="
+              h-14
+              w-full
+              rounded-2xl
+              border
+              border-zinc-300
+              bg-white
+              px-5
+              text-black
+              outline-none
+              transition-all
+              duration-300
+              focus:border-red-500
+              md:max-w-md
+            "
+          />
+
+          {/* YEAR FILTER */}
+          <select
+            value={selectedYear}
+            onChange={(e) =>
+              setSelectedYear(e.target.value)
+            }
+            className="
+              h-14
+              rounded-2xl
+              border
+              border-zinc-300
+              bg-white
+              px-5
+              text-black
+              outline-none
+              transition-all
+              duration-300
+              focus:border-red-500
+            "
+          >
+            {availableYears.map((year) => (
+              <option
+                key={year}
+                value={year}
+              >
+                {year === 'all'
+                  ? 'All Years'
+                  : year}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* EMPTY STATE */}
+        {filteredPastSpeakers.length === 0 ? (
+          <EmptyState
+            title="No speakers found"
+            description="Try adjusting your search or year filter."
+          />
+        ) : (
+          <div
+            className="
+              grid
+              gap-x-10
+              gap-y-28
+              md:grid-cols-2
+              xl:grid-cols-3
+            "
+          >
+            {filteredPastSpeakers.map((speaker,index) => (
+            <SpeakerCard
+            key={speaker.name}
+            speaker={speaker}
+            index={index}
+            onOpen={() => setSelectedSpeaker(speaker)}
+/>
+            ))}
+          </div>
+        )}
+      </SpeakerSection>
+
+      {/* ========================================================= */}
+      {/* MODAL */}
+      {/* ========================================================= */}
+
+      <SpeakerModal
+        speaker={selectedSpeaker}
+        isOpen={!!selectedSpeaker}
+        onClose={() => setSelectedSpeaker(null)}
+      />
+    </main>
+  )
 }
