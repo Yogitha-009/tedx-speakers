@@ -1,68 +1,138 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import SpeakerModal from '@/components/SpeakerModal/SpeakerModal'
-import SpeakerSkeleton from '@/components/SpeakerSkeleton/SpeakerSkeleton'
-import SpeakerHeader from '@/components/SpeakerHeader/SpeakerHeader'
-import SpeakerProfile from '@/components/SpeakerProfile/SpeakerProfile'
-import SpeakerSection from '@/components/SpeakerSection/SpeaderSection'
-import EmptyState from '@/components/EmptyState/EmptyState'
-import PastSpeakerCarousel from '@/components/PastSpeakerCarousel/PastSpeakerCarousel'
+import {
+  getCurrentSpeakers,
+  getPastSpeakers,
+} from '@/services/SpeakerService'
 
 import { Speaker } from '@/types/Speaker'
 
-import {getCurrentSpeakers,getPastSpeakers,} from '@/services/SpeakerService'
+import SpeakerSection from '@/components/SpeakerSection/SpeakerSection'
+import SpeakerHeader from '@/components/SpeakerHeader/SpeakerHeader'
+import SpeakerProfile from '@/components/SpeakerProfile/SpeakerProfile'
+import SpeakerSkeleton from '@/components/SpeakerSkeleton/SpeakerSkeleton'
+import SpeakerModal from '@/components/SpeakerModal/SpeakerModal'
+import PastSpeakerCarousel from '@/components/PastSpeakerCarousel/PastSpeakerCarousel'
+import EmptyState from '@/components/EmptyState/EmptyState'
 
-export default function Home() {
-  
-  const [loading] = useState(false)
-  const [selectedSpeaker, setSelectedSpeaker] =useState<Speaker | null>(null)
-  const [searchQuery, setSearchQuery] =useState('')
-  const [selectedYear, setSelectedYear] =useState<string>('all')
+export default function SpeakersPage() {
+  const [currentSpeakers, setCurrentSpeakers] =
+    useState<Speaker[]>([])
 
-  const currentSpeakers =getCurrentSpeakers()
-  const pastSpeakers =getPastSpeakers()
+  const [pastSpeakers, setPastSpeakers] =
+    useState<Speaker[]>([])
 
-  // available years for filter dropdown
-  const availableYears = useMemo(() => {
-    const years = pastSpeakers.map(
-      (speaker) => speaker.year
+  const [loading, setLoading] = useState(true)
+
+  const [selectedSpeaker, setSelectedSpeaker] =
+    useState<Speaker | null>(null)
+
+  const [isModalOpen, setIsModalOpen] =
+    useState(false)
+
+  useEffect(() => {
+    const fetchSpeakers = async () => {
+      try {
+        setLoading(true)
+
+        const current =
+          await getCurrentSpeakers()
+
+        const past =
+          await getPastSpeakers()
+
+        setCurrentSpeakers(current)
+
+        setPastSpeakers(past)
+      } catch (error) {
+        console.error(
+          'Error loading speakers:',
+          error
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchSpeakers()
+  }, [])
+
+  // ======================================================
+  // GROUP PAST SPEAKERS BY YEAR
+  // ======================================================
+
+  const groupedPastSpeakers =
+    pastSpeakers.reduce(
+      (
+        acc: Record<string, Speaker[]>,
+        speaker
+      ) => {
+        const year = String(
+          speaker.year || 'Unknown'
+        )
+
+        if (!acc[year]) {
+          acc[year] = []
+        }
+
+        acc[year].push(speaker)
+
+        return acc
+      },
+      {}
     )
-    return ['all',...Array.from(new Set(years)),]
-  }, [pastSpeakers])
 
-  // filter past speakers based on search query and selected year
+  // ======================================================
+  // OPEN MODAL
+  // ======================================================
 
-  const filteredPastSpeakers = useMemo(() => {
-    return pastSpeakers.filter((speaker) => {
-      const matchesSearch =speaker.name.toLowerCase().includes(searchQuery.toLowerCase()) 
-      || speaker.title.toLowerCase().includes(searchQuery.toLowerCase())
+  const openSpeakerModal = (
+    speaker: Speaker
+  ) => {
+    setSelectedSpeaker(speaker)
+    setIsModalOpen(true)
+  }
 
-      const matchesYear =selectedYear === 'all'? true: speaker.year.toString() ===selectedYear
+  // ======================================================
+  // CLOSE MODAL
+  // ======================================================
 
-      return (matchesSearch && matchesYear)
-    })
-  }, [pastSpeakers,searchQuery,selectedYear,])
+  const closeSpeakerModal = () => {
+    setIsModalOpen(false)
 
-  // loading state
+    setTimeout(() => {
+      setSelectedSpeaker(null)
+    }, 300)
+  }
+
+  // ======================================================
+  // LOADING STATE
+  // ======================================================
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-black px-6 py-20">
-        <div className="mx-auto max-w-7xl space-y-32">
-          <SpeakerSkeleton />
+      <main className="min-h-screen bg-black text-white">
+        <SpeakerSection>
+          <SpeakerHeader
+            title="TEDx Speakers"
+            subtitle="Loading inspiring stories..."
+          />
 
-          <SpeakerSkeleton />
-        </div>
+          <div className="space-y-32">
+            <SpeakerSkeleton />
+            <SpeakerSkeleton />
+          </div>
+        </SpeakerSection>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-black text-white">
-      
-      {/* HERO SECTION */}
+    <main className="bg-black text-white">
+
+    {/* HERO SECTION */}
       
       <section
         className="relative overflow-hidden border-b border-white/10 px-6 py-32"
@@ -99,25 +169,28 @@ export default function Home() {
       </div>
       </section>
 
-      {/* ========================================================= */}
+      
+      {/* ====================================================== */}
       {/* CURRENT SPEAKERS */}
-      {/* ========================================================= */}
+      {/* ====================================================== */}
 
-      <SpeakerSection
-        id="current-speakers"
-        className="bg-black"
-      >
+      <SpeakerSection className="pt-28">
         <SpeakerHeader
           title="Current Speakers"
-          subtitle="Meet the speakers for this year’s TEDx event."
+          subtitle="Meet the visionaries shaping the TEDx stage."
         />
 
-        {/* EMPTY STATE */}
-        {currentSpeakers.length ===0 ? (<EmptyState />) : (
-          <div className="mt-24">
-            {currentSpeakers.map((speaker,index) => (
+        {currentSpeakers.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <div className="space-y-32">
+            {currentSpeakers.map(
+              (speaker, index) => (
                 <SpeakerProfile
-                  key={speaker.name}
+                  key={
+                    speaker._id ||
+                    `${speaker.name}-${index}`
+                  }
                   speaker={speaker}
                   reverse={index % 2 !== 0}
                 />
@@ -127,94 +200,50 @@ export default function Home() {
         )}
       </SpeakerSection>
 
-      {/* ========================================================= */}
+      {/* ====================================================== */}
       {/* PAST SPEAKERS */}
-      {/* ========================================================= */}
+      {/* ====================================================== */}
 
-      <SpeakerSection
-        id="past-speakers"
-        className="bg-black text-white"
-      >
+      <SpeakerSection className="bg-zinc-950">
         <SpeakerHeader
           title="Past Speakers"
-          subtitle="Explore memorable speakers from previous TEDx events."
+          subtitle="A legacy of unforgettable TEDx talks."
         />
 
-        {/* ========================================================= */}
-        {/* SEARCH + FILTER */}
-        {/* ========================================================= */}
-
-        <div
-          className="mb-20 flex flex-col gap-5 md:flex-row md:items-center md:justify-between"
-        >
-          {/* SEARCH */}
-          <input
-            type="text"
-            placeholder="Search speakers..."
-            value={searchQuery}
-            onChange={(e) =>setSearchQuery(e.target.value)}
-
-            className="h-14 w-full rounded-2xl border border-zinc-70 bg-zinc-900 px-5 text-white outline-none  transition-all duration-300 focus:border-red-500 md:max-w-md"
-          />
-
-          {/* YEAR FILTER */}
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(e.target.value)}
-
-            className="h-14 rounded-2xl border border-zinc-700 bg-zinc-900 px-5 text-white outline-none transition-all duration-300 focus:border-red-500"
-          >
-            {availableYears.map(
-              (year) => (
-                <option
-                  key={year}
-                  value={year}
-                >
-                  {year === 'all'? 'All Years': year}
-                </option>
-              )
-            )}
-          </select>
-        </div>
-
-        {/* EMPTY STATE */}
-        {filteredPastSpeakers.length ===0 ? (
-          <EmptyState
-            title="No speakers found"
-            description="Try adjusting your search or year filter."
-          />
+        {Object.keys(groupedPastSpeakers)
+          .length === 0 ? (
+          <EmptyState />
         ) : (
           <div className="space-y-28">
-            {availableYears
-              .filter((year) => year !== 'all')
-              .map((year) => {
-                const yearSpeakers =filteredPastSpeakers.filter((speaker) =>speaker.year.toString() ===String(year))
-
-                if (yearSpeakers.length ===0)
-                  return null
-
-                return (
-                  <PastSpeakerCarousel
-                    key={year}
-                    year={String(year)}
-                    speakers={yearSpeakers}
-                    onSpeakerClick={(speaker) =>setSelectedSpeaker(speaker)}
-                  />
-                )
-              })}
+            {Object.entries(
+              groupedPastSpeakers
+            )
+              .sort(
+                ([a], [b]) =>
+                  Number(b) - Number(a)
+              )
+              .map(([year, speakers]) => (
+                <PastSpeakerCarousel
+                  key={year}
+                  year={year}
+                  speakers={speakers}
+                  onSpeakerClick={
+                    openSpeakerModal
+                  }
+                />
+              ))}
           </div>
         )}
       </SpeakerSection>
 
-      {/* ========================================================= */}
+      {/* ====================================================== */}
       {/* MODAL */}
-      {/* ========================================================= */}
+      {/* ====================================================== */}
 
       <SpeakerModal
         speaker={selectedSpeaker}
-        isOpen={!!selectedSpeaker}
-        onClose={() =>setSelectedSpeaker(null)
-        }
+        isOpen={isModalOpen}
+        onClose={closeSpeakerModal}
       />
     </main>
   )
